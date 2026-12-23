@@ -1,4 +1,4 @@
-# Small cryptography project (modified DES + Diffie-Hellman)
+# Encrypted chat with modified DES and Diffie-Hellman
 
 This is a small encrypted chat app I built for a cryptography course. Several clients connect to one TCP server and talk to each other, either in a group chat or in private messages. Nothing goes over the network in plain text: every client agrees on a secret key with Diffie-Hellman, and every message is encrypted with a version of DES that I wrote by hand and changed a bit.
 
