@@ -1,4 +1,3 @@
-# send and receive over TCP
 # we put the length (4 bytes) before each message so we know where it ends
 
 import json
@@ -6,11 +5,11 @@ import struct
 
 import modified_des
 
-MAXIMUM_PACKET_SIZE = 1_000_000     # 1 MB, protects against huge fake lengths
+MAXIMUM_PACKET_SIZE = 1_000_000
 
 
 def send_packet(connection, data):
-    length_header = struct.pack(">I", len(data))      # 4 bytes, big endian
+    length_header = struct.pack(">I", len(data))
     connection.sendall(length_header + data)
 
 
@@ -32,8 +31,6 @@ def receive_packet(connection):
     return receive_exactly(connection, length)
 
 
-# plain (not encrypted) messages: only used for the key exchange
-
 def send_plain(connection, message):
     send_packet(connection, json.dumps(message).encode("utf-8"))
 
@@ -42,13 +39,11 @@ def receive_plain(connection):
     return json.loads(receive_packet(connection).decode("utf-8"))
 
 
-# encrypted messages: everything after the key exchange
-
 def send_encrypted(connection, message, key):
     text = json.dumps(message).encode("utf-8")
     encrypted = modified_des.encrypt_message(text, key)
     send_packet(connection, encrypted)
-    return encrypted                     # returned so the window can show it
+    return encrypted
 
 
 def receive_encrypted(connection, key):

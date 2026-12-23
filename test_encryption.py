@@ -1,5 +1,3 @@
-# tests for the encryption
-
 import os
 import random
 
@@ -32,7 +30,6 @@ def test_modified_des_block():
 
 
 def test_modified_des_messages():
-    # encrypt then decrypt many random messages of different lengths
     for _ in range(300):
         key = os.urandom(8)
         message = os.urandom(random.randint(0, 100))

@@ -1,6 +1,4 @@
-# Diffie-Hellman key exchange
 # public = g^private mod p, secret = other_public^private mod p
-# then we hash the secret with sha256 to get the 8 byte DES key
 
 import hashlib
 import secrets
@@ -25,7 +23,7 @@ GENERATOR = 2
 
 
 def create_private_key():
-    return secrets.randbelow(PRIME - 3) + 2      # random number between 2 and prime-2
+    return secrets.randbelow(PRIME - 3) + 2
 
 
 def create_public_key(private_key):
@@ -33,7 +31,6 @@ def create_public_key(private_key):
 
 
 def calculate_shared_secret(other_public_key, private_key):
-    # refuse weird values that would make the secret easy to guess
     if not 1 < other_public_key < PRIME - 1:
         raise ValueError("invalid public key received")
     return pow(other_public_key, private_key, PRIME)
@@ -41,11 +38,9 @@ def calculate_shared_secret(other_public_key, private_key):
 
 def derive_des_key(shared_secret):
     secret_bytes = shared_secret.to_bytes(256, "big")
-    return hashlib.sha256(secret_bytes).digest()[:8]     # DES key = 8 bytes
+    return hashlib.sha256(secret_bytes).digest()[:8]
 
 
 def security_code(key):
-    # A short code made from the key. Two users who see the same code
-    # know they have the same key (nobody is in the middle).
     code = hashlib.sha256(b"security code" + key).hexdigest()[:8].upper()
     return code[:4] + " " + code[4:]
